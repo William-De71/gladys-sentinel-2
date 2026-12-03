@@ -1,0 +1,16 @@
+Gladys Sentinel-2 integration
+Copyright 2026 William Deren
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+The images and the statistics come from the Sentinel-2 satellites of the
+Copernicus programme of the European Union, read through the Sentinel Hub
+APIs of the Copernicus Data Space Ecosystem (https://dataspace.copernicus.eu/)
+with the user's own account. Copernicus Sentinel data are free and open under
+the Commission Delegated Regulation (EU) No 1159/2013; the widgets, the
+documentation and the README carry the credit "Contains modified Copernicus
+Sentinel data [year]".
+
+This community integration is not affiliated with, endorsed or sponsored by
+the European Union, the European Space Agency, the Copernicus programme or
+the operators of the Copernicus Data Space Ecosystem.

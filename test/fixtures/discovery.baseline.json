@@ -1,0 +1,389 @@
+{
+  "version": "0.1.0",
+  "internal_keys": {
+    "zones": "zones",
+    "language": "last_language"
+  },
+  "stored_zones": [
+    {
+      "id": "0a1b2c3d",
+      "name": "Jardin",
+      "latitude": 45.764,
+      "longitude": 4.8357,
+      "size": 500,
+      "house": "maison"
+    },
+    {
+      "id": "ffee0011",
+      "name": "Champ",
+      "latitude": 45.764,
+      "longitude": 4.8357,
+      "size": 5000,
+      "house": null
+    }
+  ],
+  "devices": {
+    "zone": {
+      "external_id": "ext:test-integration:zone:0a1b2c3d",
+      "should_poll": false,
+      "params": ["ZONE", "CENTER", "SIZE_M"],
+      "features": [
+        {
+          "external_id": "ext:test-integration:zone:0a1b2c3d:image",
+          "category": "camera",
+          "type": "image",
+          "min": 0,
+          "max": 0,
+          "read_only": true,
+          "has_feedback": false
+        },
+        {
+          "external_id": "ext:test-integration:zone:0a1b2c3d:ndvi",
+          "category": "unknown",
+          "type": "unknown",
+          "min": -1,
+          "max": 1,
+          "read_only": true,
+          "has_feedback": false
+        },
+        {
+          "external_id": "ext:test-integration:zone:0a1b2c3d:ndmi",
+          "category": "unknown",
+          "type": "unknown",
+          "min": -1,
+          "max": 1,
+          "read_only": true,
+          "has_feedback": false
+        },
+        {
+          "external_id": "ext:test-integration:zone:0a1b2c3d:snow_cover",
+          "category": "unknown",
+          "type": "unknown",
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "read_only": true,
+          "has_feedback": false
+        },
+        {
+          "external_id": "ext:test-integration:zone:0a1b2c3d:cloud_cover",
+          "category": "unknown",
+          "type": "unknown",
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "read_only": true,
+          "has_feedback": false
+        },
+        {
+          "external_id": "ext:test-integration:zone:0a1b2c3d:days_since_clear",
+          "category": "duration",
+          "type": "integer",
+          "unit": "days",
+          "min": 0,
+          "max": 3650,
+          "read_only": true,
+          "has_feedback": false
+        }
+      ]
+    }
+  },
+  "manifest": {
+    "actions": ["add_zone", "edit_zone", "remove_zone", "list_zones", "test_connection"],
+    "action_fields": [
+      {
+        "key": "add_zone",
+        "fields": [
+          {
+            "key": "name",
+            "options": []
+          },
+          {
+            "key": "house",
+            "options": []
+          },
+          {
+            "key": "point",
+            "options": []
+          },
+          {
+            "key": "size",
+            "options": ["250", "500", "1000", "2000", "5000"]
+          }
+        ]
+      },
+      {
+        "key": "edit_zone",
+        "fields": [
+          {
+            "key": "zone",
+            "options": []
+          },
+          {
+            "key": "name",
+            "options": []
+          },
+          {
+            "key": "house",
+            "options": []
+          },
+          {
+            "key": "point",
+            "options": []
+          },
+          {
+            "key": "size",
+            "options": ["keep", "250", "500", "1000", "2000", "5000"]
+          }
+        ]
+      },
+      {
+        "key": "remove_zone",
+        "fields": [
+          {
+            "key": "zone",
+            "options": []
+          }
+        ]
+      }
+    ],
+    "config_schema": [
+      {
+        "key": "intro",
+        "type": "section"
+      },
+      {
+        "key": "client_id",
+        "type": "string"
+      },
+      {
+        "key": "client_secret",
+        "type": "secret"
+      },
+      {
+        "key": "settings",
+        "type": "section"
+      },
+      {
+        "key": "max_cloud",
+        "type": "select",
+        "options": ["5", "10", "20", "30", "50"]
+      },
+      {
+        "key": "ndvi_change",
+        "type": "select",
+        "options": ["0.05", "0.1", "0.15", "0.2"]
+      },
+      {
+        "key": "image_style",
+        "type": "select",
+        "options": ["true_color", "false_color", "ndvi"]
+      },
+      {
+        "key": "language",
+        "type": "select",
+        "options": ["auto", "en", "fr", "de", "es"]
+      }
+    ],
+    "scene_triggers": [
+      {
+        "key": "new_image",
+        "fields": [
+          {
+            "key": "device",
+            "options": []
+          }
+        ],
+        "variables": [
+          {
+            "key": "zone",
+            "type": "string"
+          },
+          {
+            "key": "date",
+            "type": "string"
+          },
+          {
+            "key": "ndvi",
+            "type": "number"
+          },
+          {
+            "key": "ndmi",
+            "type": "number"
+          },
+          {
+            "key": "snow_cover",
+            "type": "number"
+          },
+          {
+            "key": "cloud_cover",
+            "type": "number"
+          }
+        ]
+      },
+      {
+        "key": "vegetation_change",
+        "fields": [
+          {
+            "key": "device",
+            "options": []
+          },
+          {
+            "key": "direction",
+            "options": ["decline", "growth"]
+          }
+        ],
+        "variables": [
+          {
+            "key": "zone",
+            "type": "string"
+          },
+          {
+            "key": "date",
+            "type": "string"
+          },
+          {
+            "key": "ndvi",
+            "type": "number"
+          },
+          {
+            "key": "previous_ndvi",
+            "type": "number"
+          },
+          {
+            "key": "change",
+            "type": "number"
+          },
+          {
+            "key": "days_between",
+            "type": "number"
+          }
+        ]
+      },
+      {
+        "key": "moisture_level_changed",
+        "fields": [
+          {
+            "key": "device",
+            "options": []
+          },
+          {
+            "key": "level",
+            "options": ["very_dry", "dry", "normal", "wet"]
+          }
+        ],
+        "variables": [
+          {
+            "key": "zone",
+            "type": "string"
+          },
+          {
+            "key": "date",
+            "type": "string"
+          },
+          {
+            "key": "level",
+            "type": "string"
+          },
+          {
+            "key": "previous_level",
+            "type": "string"
+          },
+          {
+            "key": "ndmi",
+            "type": "number"
+          }
+        ]
+      },
+      {
+        "key": "snow_changed",
+        "fields": [
+          {
+            "key": "device",
+            "options": []
+          },
+          {
+            "key": "state",
+            "options": ["appeared", "melted"]
+          }
+        ],
+        "variables": [
+          {
+            "key": "zone",
+            "type": "string"
+          },
+          {
+            "key": "date",
+            "type": "string"
+          },
+          {
+            "key": "snow_cover",
+            "type": "number"
+          }
+        ]
+      }
+    ],
+    "scene_actions": [
+      {
+        "key": "read_zone",
+        "fields": ["device", "refresh"],
+        "outputs": [
+          {
+            "key": "date",
+            "type": "string"
+          },
+          {
+            "key": "ndvi",
+            "type": "number"
+          },
+          {
+            "key": "ndmi",
+            "type": "number"
+          },
+          {
+            "key": "snow_cover",
+            "type": "number"
+          },
+          {
+            "key": "cloud_cover",
+            "type": "number"
+          },
+          {
+            "key": "days_since_clear",
+            "type": "number"
+          },
+          {
+            "key": "moisture_level",
+            "type": "string"
+          },
+          {
+            "key": "vegetation",
+            "type": "string"
+          }
+        ]
+      }
+    ],
+    "widgets": [
+      {
+        "key": "view",
+        "settings": ["zone", "style"],
+        "options": {
+          "style": ["true_color", "false_color", "ndvi"]
+        }
+      },
+      {
+        "key": "season",
+        "settings": ["zone", "months", "index"],
+        "options": {
+          "months": ["3", "6", "12"],
+          "index": ["ndvi", "ndmi", "both"]
+        }
+      },
+      {
+        "key": "zones",
+        "settings": [],
+        "options": {}
+      }
+    ]
+  }
+}

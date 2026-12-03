@@ -1,0 +1,46 @@
+{
+  "name": "gladys-sentinel-2",
+  "version": "0.1.0",
+  "private": true,
+  "description": "External Gladys Assistant integration for the Copernicus Sentinel-2 satellites: a satellite view of your house, garden or field, with its vegetation (NDVI), plant moisture (NDMI), snow and clouds, scenes and dashboard widgets.",
+  "homepage": "https://github.com/William-De71/gladys-sentinel-2",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/William-De71/gladys-sentinel-2.git"
+  },
+  "type": "module",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@gladysassistant/integration-sdk": "^0.16.1"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.15.0",
+    "eslint-config-prettier": "^10.1.8",
+    "globals": "^17.14.0",
+    "prettier": "^3.10.1"
+  },
+  "license": "Apache-2.0",
+  "keywords": [
+    "gladys-assistant",
+    "gladys-assistant-integration",
+    "sentinel-2",
+    "copernicus",
+    "satellite",
+    "ndvi",
+    "ndmi",
+    "remote-sensing",
+    "garden",
+    "home-automation"
+  ]
+}

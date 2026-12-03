@@ -1,0 +1,1567 @@
+{
+  "manifest_version": 1,
+  "type": "device",
+  "name": "Sentinel-2",
+  "description": {
+    "en": "Satellite view of your home, garden or field: vegetation, plant moisture, snow and clouds.",
+    "fr": "Vue satellite de votre maison, jardin ou champ : végétation, humidité des plantes, neige et nuages.",
+    "de": "Satellitenblick auf Haus, Garten oder Feld: Vegetation, Pflanzenfeuchte, Schnee und Wolken.",
+    "es": "Vista satelital de tu casa, jardín o campo: vegetación, humedad de las plantas, nieve y nubes."
+  },
+  "version": "0.1.0",
+  "docker_image": "ghcr.io/william-de71/gladys-sentinel-2:0.1.0",
+  "gladys_version": ">=5.3.0",
+  "categories": ["environment", "leisure"],
+  "keywords": [
+    "copernicus",
+    "satellite",
+    "ndvi",
+    "ndmi",
+    "esa",
+    "jardin",
+    "garden",
+    "végétation",
+    "télédétection",
+    "sentinel hub"
+  ],
+  "cover_image": "https://raw.githubusercontent.com/William-De71/gladys-sentinel-2/main/cover.jpg",
+  "transports": ["cloud"],
+  "location": true,
+  "config_schema": [
+    {
+      "key": "intro",
+      "type": "section",
+      "label": {
+        "en": "Copernicus Data Space account",
+        "fr": "Compte Copernicus Data Space",
+        "de": "Copernicus-Data-Space-Konto",
+        "es": "Cuenta de Copernicus Data Space"
+      },
+      "description": {
+        "en": "The images come from the Sentinel-2 satellites of the European Copernicus programme, through the Sentinel Hub APIs of the Copernicus Data Space Ecosystem. The account is free (10 000 requests a month, far more than the integration needs). 1. Create an account on dataspace.copernicus.eu. 2. Open the Sentinel Hub dashboard, User settings, OAuth clients, then Create: give a name, choose “Never expire”, and copy the client ID and the client secret (the secret is shown only once). 3. Paste them below and save. 4. Add a zone with the “Add a zone” button, then add its device from the Discover tab.",
+        "fr": "Les images viennent des satellites Sentinel-2 du programme européen Copernicus, par les API Sentinel Hub du Copernicus Data Space Ecosystem. Le compte est gratuit (10 000 requêtes par mois, bien plus que ce dont l’intégration a besoin). 1. Créez un compte sur dataspace.copernicus.eu. 2. Ouvrez le tableau de bord Sentinel Hub, User settings, OAuth clients, puis Create : donnez un nom, choisissez « Never expire », et copiez l’ID et le secret du client (le secret n’est montré qu’une fois). 3. Collez-les ci-dessous et enregistrez. 4. Ajoutez une zone avec le bouton « Ajouter une zone », puis ajoutez son appareil depuis l’onglet Découverte.",
+        "de": "Die Bilder stammen von den Sentinel-2-Satelliten des europäischen Copernicus-Programms, über die Sentinel-Hub-APIs des Copernicus Data Space Ecosystem. Das Konto ist kostenlos (10 000 Anfragen pro Monat, weit mehr, als die Integration braucht). 1. Lege ein Konto auf dataspace.copernicus.eu an. 2. Öffne das Sentinel-Hub-Dashboard, User settings, OAuth clients, dann Create: Gib einen Namen ein, wähle „Never expire“ und kopiere Client-ID und Client-Secret (das Secret wird nur einmal angezeigt). 3. Füge sie unten ein und speichere. 4. Füge mit der Schaltfläche „Zone hinzufügen“ eine Zone hinzu und dann ihr Gerät im Tab Entdecken.",
+        "es": "Las imágenes proceden de los satélites Sentinel-2 del programa europeo Copernicus, a través de las API Sentinel Hub del Copernicus Data Space Ecosystem. La cuenta es gratuita (10 000 peticiones al mes, mucho más de lo que necesita la integración). 1. Crea una cuenta en dataspace.copernicus.eu. 2. Abre el panel de Sentinel Hub, User settings, OAuth clients y luego Create: pon un nombre, elige «Never expire» y copia el ID y el secreto del cliente (el secreto solo se muestra una vez). 3. Pégalos abajo y guarda. 4. Añade una zona con el botón «Añadir una zona» y después su dispositivo desde la pestaña Descubrir."
+      },
+      "links": [
+        {
+          "url": "https://dataspace.copernicus.eu/",
+          "label": {
+            "en": "Create an account",
+            "fr": "Créer un compte",
+            "de": "Konto anlegen",
+            "es": "Crear una cuenta"
+          }
+        },
+        {
+          "url": "https://shapps.dataspace.copernicus.eu/dashboard/#/account/settings",
+          "label": {
+            "en": "Sentinel Hub dashboard (OAuth clients)",
+            "fr": "Tableau de bord Sentinel Hub (clients OAuth)",
+            "de": "Sentinel-Hub-Dashboard (OAuth-Clients)",
+            "es": "Panel de Sentinel Hub (clientes OAuth)"
+          }
+        },
+        {
+          "url": "https://documentation.dataspace.copernicus.eu/APIs/SentinelHub/Overview/Authentication.html",
+          "label": {
+            "en": "How to create an OAuth client",
+            "fr": "Créer un client OAuth (doc)",
+            "de": "OAuth-Client anlegen (Doku)",
+            "es": "Crear un cliente OAuth (doc)"
+          }
+        }
+      ]
+    },
+    {
+      "key": "client_id",
+      "type": "string",
+      "label": {
+        "en": "Client ID",
+        "fr": "ID du client",
+        "de": "Client-ID",
+        "es": "ID del cliente"
+      },
+      "placeholder": {
+        "en": "sh-1a2b3c4d-…",
+        "fr": "sh-1a2b3c4d-…",
+        "de": "sh-1a2b3c4d-…",
+        "es": "sh-1a2b3c4d-…"
+      },
+      "required": true
+    },
+    {
+      "key": "client_secret",
+      "type": "secret",
+      "label": {
+        "en": "Client secret",
+        "fr": "Secret du client",
+        "de": "Client-Secret",
+        "es": "Secreto del cliente"
+      },
+      "required": true
+    },
+    {
+      "key": "settings",
+      "type": "section",
+      "label": {
+        "en": "Images and scenes",
+        "fr": "Images et scènes",
+        "de": "Bilder und Szenen",
+        "es": "Imágenes y escenas"
+      },
+      "description": {
+        "en": "A pass counts as clear when clouds cover at most the share below of the zone: only clear passes update the indices, the image and the scenes. The NDVI threshold sets how much the vegetation must change between two clear passes to fire “Vegetation changed”.",
+        "fr": "Un passage compte comme clair quand les nuages couvrent au plus la part ci-dessous de la zone : seuls les passages clairs mettent à jour les indices, l’image et les scènes. Le seuil NDVI fixe de combien la végétation doit changer entre deux passages clairs pour déclencher « Végétation changée ».",
+        "de": "Ein Überflug gilt als klar, wenn Wolken höchstens den unten gewählten Anteil der Zone bedecken: Nur klare Überflüge aktualisieren die Indizes, das Bild und die Szenen. Die NDVI-Schwelle legt fest, wie stark sich die Vegetation zwischen zwei klaren Überflügen ändern muss, um „Vegetation verändert“ auszulösen.",
+        "es": "Un paso cuenta como despejado cuando las nubes cubren como máximo la parte indicada abajo de la zona: solo los pasos despejados actualizan los índices, la imagen y las escenas. El umbral NDVI fija cuánto debe cambiar la vegetación entre dos pasos despejados para disparar «Vegetación cambiada»."
+      }
+    },
+    {
+      "key": "max_cloud",
+      "type": "select",
+      "label": {
+        "en": "Clouds allowed on a clear image",
+        "fr": "Nuages admis sur une image claire",
+        "de": "Erlaubte Wolken auf einem klaren Bild",
+        "es": "Nubes admitidas en una imagen despejada"
+      },
+      "options": [
+        {
+          "value": "5",
+          "label": {
+            "en": "5 %",
+            "fr": "5 %",
+            "de": "5 %",
+            "es": "5 %"
+          }
+        },
+        {
+          "value": "10",
+          "label": {
+            "en": "10 %",
+            "fr": "10 %",
+            "de": "10 %",
+            "es": "10 %"
+          }
+        },
+        {
+          "value": "20",
+          "label": {
+            "en": "20 %",
+            "fr": "20 %",
+            "de": "20 %",
+            "es": "20 %"
+          }
+        },
+        {
+          "value": "30",
+          "label": {
+            "en": "30 %",
+            "fr": "30 %",
+            "de": "30 %",
+            "es": "30 %"
+          }
+        },
+        {
+          "value": "50",
+          "label": {
+            "en": "50 %",
+            "fr": "50 %",
+            "de": "50 %",
+            "es": "50 %"
+          }
+        }
+      ],
+      "default": "20",
+      "required": false
+    },
+    {
+      "key": "ndvi_change",
+      "type": "select",
+      "label": {
+        "en": "NDVI change that fires a scene",
+        "fr": "Variation de NDVI qui déclenche une scène",
+        "de": "NDVI-Änderung, die eine Szene auslöst",
+        "es": "Cambio de NDVI que dispara una escena"
+      },
+      "options": [
+        {
+          "value": "0.05",
+          "label": {
+            "en": "0.05 (sensitive)",
+            "fr": "0,05 (sensible)",
+            "de": "0,05 (empfindlich)",
+            "es": "0,05 (sensible)"
+          }
+        },
+        {
+          "value": "0.1",
+          "label": {
+            "en": "0.10",
+            "fr": "0,10",
+            "de": "0,10",
+            "es": "0,10"
+          }
+        },
+        {
+          "value": "0.15",
+          "label": {
+            "en": "0.15",
+            "fr": "0,15",
+            "de": "0,15",
+            "es": "0,15"
+          }
+        },
+        {
+          "value": "0.2",
+          "label": {
+            "en": "0.20 (big changes only)",
+            "fr": "0,20 (gros changements seulement)",
+            "de": "0,20 (nur große Änderungen)",
+            "es": "0,20 (solo grandes cambios)"
+          }
+        }
+      ],
+      "default": "0.1",
+      "required": false
+    },
+    {
+      "key": "image_style",
+      "type": "select",
+      "label": {
+        "en": "Colours of the camera image",
+        "fr": "Couleurs de l’image caméra",
+        "de": "Farben des Kamerabilds",
+        "es": "Colores de la imagen de cámara"
+      },
+      "options": [
+        {
+          "value": "true_color",
+          "label": {
+            "en": "Natural colours",
+            "fr": "Couleurs naturelles",
+            "de": "Natürliche Farben",
+            "es": "Colores naturales"
+          }
+        },
+        {
+          "value": "false_color",
+          "label": {
+            "en": "False colours (vegetation in red)",
+            "fr": "Fausses couleurs (végétation en rouge)",
+            "de": "Falschfarben (Vegetation in Rot)",
+            "es": "Falso color (vegetación en rojo)"
+          }
+        },
+        {
+          "value": "ndvi",
+          "label": {
+            "en": "NDVI map (brown to green)",
+            "fr": "Carte NDVI (du brun au vert)",
+            "de": "NDVI-Karte (braun bis grün)",
+            "es": "Mapa NDVI (de marrón a verde)"
+          }
+        }
+      ],
+      "default": "true_color",
+      "required": false
+    },
+    {
+      "key": "language",
+      "type": "select",
+      "label": {
+        "en": "Language of the feature names",
+        "fr": "Langue des noms de fonctionnalités",
+        "de": "Sprache der Funktionsnamen",
+        "es": "Idioma de los nombres de funciones"
+      },
+      "description": {
+        "en": "Automatic: the language of your dashboard, once a widget of the integration was shown.",
+        "fr": "Automatique : la langue de votre tableau de bord, dès qu’un widget de l’intégration a été affiché.",
+        "de": "Automatisch: die Sprache deines Dashboards, sobald ein Widget der Integration angezeigt wurde.",
+        "es": "Automático: el idioma de tu panel, en cuanto se haya mostrado un widget de la integración."
+      },
+      "options": [
+        {
+          "value": "auto",
+          "label": {
+            "en": "Automatic",
+            "fr": "Automatique",
+            "de": "Automatisch",
+            "es": "Automático"
+          }
+        },
+        {
+          "value": "en",
+          "label": {
+            "en": "English",
+            "fr": "Anglais",
+            "de": "Englisch",
+            "es": "Inglés"
+          }
+        },
+        {
+          "value": "fr",
+          "label": {
+            "en": "French",
+            "fr": "Français",
+            "de": "Französisch",
+            "es": "Francés"
+          }
+        },
+        {
+          "value": "de",
+          "label": {
+            "en": "German",
+            "fr": "Allemand",
+            "de": "Deutsch",
+            "es": "Alemán"
+          }
+        },
+        {
+          "value": "es",
+          "label": {
+            "en": "Spanish",
+            "fr": "Espagnol",
+            "de": "Spanisch",
+            "es": "Español"
+          }
+        }
+      ],
+      "default": "auto",
+      "required": false
+    }
+  ],
+  "actions": [
+    {
+      "key": "add_zone",
+      "timeout_seconds": 20,
+      "label": {
+        "en": "Add a zone",
+        "fr": "Ajouter une zone",
+        "de": "Zone hinzufügen",
+        "es": "Añadir una zona"
+      },
+      "description": {
+        "en": "A square watched from space: your garden, a field, a holiday home. Choose a house or type a point; up to 10 zones.",
+        "fr": "Un carré observé depuis l’espace : votre jardin, un champ, une résidence secondaire. Choisissez une maison ou tapez un point ; jusqu’à 10 zones.",
+        "de": "Ein aus dem All beobachtetes Quadrat: dein Garten, ein Feld, ein Ferienhaus. Wähle ein Haus oder gib einen Punkt ein; bis zu 10 Zonen.",
+        "es": "Un cuadrado observado desde el espacio: tu jardín, un campo, una segunda residencia. Elige una casa o escribe un punto; hasta 10 zonas."
+      },
+      "fields": [
+        {
+          "key": "name",
+          "type": "string",
+          "label": {
+            "en": "Name",
+            "fr": "Nom",
+            "de": "Name",
+            "es": "Nombre"
+          },
+          "description": {
+            "en": "Shown in the device name, the widgets and the scenes (40 characters at most).",
+            "fr": "Affiché dans le nom de l’appareil, les widgets et les scènes (40 caractères au maximum).",
+            "de": "Wird im Gerätenamen, in den Widgets und in den Szenen angezeigt (höchstens 40 Zeichen).",
+            "es": "Se muestra en el nombre del dispositivo, los widgets y las escenas (40 caracteres como máximo)."
+          },
+          "placeholder": {
+            "en": "Garden",
+            "fr": "Jardin",
+            "de": "Garten",
+            "es": "Jardín"
+          },
+          "required": true
+        },
+        {
+          "key": "house",
+          "type": "select",
+          "source": "houses",
+          "label": {
+            "en": "House",
+            "fr": "Maison",
+            "de": "Haus",
+            "es": "Casa"
+          },
+          "description": {
+            "en": "Centre the zone on a house of Gladys (its location is set in Settings → Houses). The zone follows the house when it moves.",
+            "fr": "Centre la zone sur une maison de Gladys (son emplacement se règle dans Paramètres → Maisons). La zone suit la maison si elle bouge.",
+            "de": "Zentriert die Zone auf ein Haus von Gladys (sein Standort wird unter Einstellungen → Häuser festgelegt). Die Zone folgt dem Haus, wenn es sich bewegt.",
+            "es": "Centra la zona en una casa de Gladys (su ubicación se define en Ajustes → Casas). La zona sigue a la casa si se mueve."
+          },
+          "required": false
+        },
+        {
+          "key": "point",
+          "type": "string",
+          "label": {
+            "en": "Point (latitude, longitude)",
+            "fr": "Point (latitude, longitude)",
+            "de": "Punkt (Breite, Länge)",
+            "es": "Punto (latitud, longitud)"
+          },
+          "description": {
+            "en": "The centre of the zone, as map applications copy it (right click on Google Maps or OpenStreetMap). Wins over the house.",
+            "fr": "Le centre de la zone, comme le copient les applications de cartes (clic droit sur Google Maps ou OpenStreetMap). Prioritaire sur la maison.",
+            "de": "Die Mitte der Zone, so wie Kartenanwendungen sie kopieren (Rechtsklick in Google Maps oder OpenStreetMap). Hat Vorrang vor dem Haus.",
+            "es": "El centro de la zona, tal como lo copian las aplicaciones de mapas (clic derecho en Google Maps u OpenStreetMap). Tiene prioridad sobre la casa."
+          },
+          "placeholder": {
+            "en": "45.7640, 4.8357",
+            "fr": "45.7640, 4.8357",
+            "de": "45.7640, 4.8357",
+            "es": "45.7640, 4.8357"
+          },
+          "required": false
+        },
+        {
+          "key": "size",
+          "type": "select",
+          "label": {
+            "en": "Size",
+            "fr": "Taille",
+            "de": "Größe",
+            "es": "Tamaño"
+          },
+          "description": {
+            "en": "Sentinel-2 sees 10 m per pixel: a 250 m zone is 25 × 25 pixels.",
+            "fr": "Sentinel-2 voit 10 m par pixel : une zone de 250 m fait 25 × 25 pixels.",
+            "de": "Sentinel-2 sieht 10 m pro Pixel: eine 250-m-Zone hat 25 × 25 Pixel.",
+            "es": "Sentinel-2 ve 10 m por píxel: una zona de 250 m tiene 25 × 25 píxeles."
+          },
+          "options": [
+            {
+              "value": "250",
+              "label": {
+                "en": "250 m × 250 m (a garden)",
+                "fr": "250 m × 250 m (un jardin)",
+                "de": "250 m × 250 m (ein Garten)",
+                "es": "250 m × 250 m (un jardín)"
+              }
+            },
+            {
+              "value": "500",
+              "label": {
+                "en": "500 m × 500 m",
+                "fr": "500 m × 500 m",
+                "de": "500 m × 500 m",
+                "es": "500 m × 500 m"
+              }
+            },
+            {
+              "value": "1000",
+              "label": {
+                "en": "1 km × 1 km",
+                "fr": "1 km × 1 km",
+                "de": "1 km × 1 km",
+                "es": "1 km × 1 km"
+              }
+            },
+            {
+              "value": "2000",
+              "label": {
+                "en": "2 km × 2 km",
+                "fr": "2 km × 2 km",
+                "de": "2 km × 2 km",
+                "es": "2 km × 2 km"
+              }
+            },
+            {
+              "value": "5000",
+              "label": {
+                "en": "5 km × 5 km",
+                "fr": "5 km × 5 km",
+                "de": "5 km × 5 km",
+                "es": "5 km × 5 km"
+              }
+            }
+          ],
+          "default": "500",
+          "required": false
+        }
+      ]
+    },
+    {
+      "key": "edit_zone",
+      "timeout_seconds": 20,
+      "label": {
+        "en": "Edit a zone",
+        "fr": "Modifier une zone",
+        "de": "Zone bearbeiten",
+        "es": "Modificar una zona"
+      },
+      "description": {
+        "en": "Empty fields keep their value. A new point or size starts the history of the zone again.",
+        "fr": "Les champs vides gardent leur valeur. Un nouveau point ou une nouvelle taille fait repartir l’historique de la zone de zéro.",
+        "de": "Leere Felder behalten ihren Wert. Ein neuer Punkt oder eine neue Größe startet den Verlauf der Zone neu.",
+        "es": "Los campos vacíos conservan su valor. Un nuevo punto o tamaño reinicia el historial de la zona."
+      },
+      "fields": [
+        {
+          "key": "zone",
+          "type": "string",
+          "label": {
+            "en": "Zone",
+            "fr": "Zone",
+            "de": "Zone",
+            "es": "Zona"
+          },
+          "description": {
+            "en": "Its number in “List the zones”, or its name.",
+            "fr": "Son numéro dans « Lister les zones », ou son nom.",
+            "de": "Ihre Nummer in „Zonen auflisten“ oder ihr Name.",
+            "es": "Su número en «Listar las zonas», o su nombre."
+          },
+          "placeholder": {
+            "en": "1",
+            "fr": "1",
+            "de": "1",
+            "es": "1"
+          },
+          "required": true
+        },
+        {
+          "key": "name",
+          "type": "string",
+          "label": {
+            "en": "Name",
+            "fr": "Nom",
+            "de": "Name",
+            "es": "Nombre"
+          },
+          "description": {
+            "en": "Shown in the device name, the widgets and the scenes (40 characters at most).",
+            "fr": "Affiché dans le nom de l’appareil, les widgets et les scènes (40 caractères au maximum).",
+            "de": "Wird im Gerätenamen, in den Widgets und in den Szenen angezeigt (höchstens 40 Zeichen).",
+            "es": "Se muestra en el nombre del dispositivo, los widgets y las escenas (40 caracteres como máximo)."
+          },
+          "placeholder": {
+            "en": "Garden",
+            "fr": "Jardin",
+            "de": "Garten",
+            "es": "Jardín"
+          },
+          "required": false
+        },
+        {
+          "key": "house",
+          "type": "select",
+          "source": "houses",
+          "label": {
+            "en": "House",
+            "fr": "Maison",
+            "de": "Haus",
+            "es": "Casa"
+          },
+          "description": {
+            "en": "Centre the zone on a house of Gladys (its location is set in Settings → Houses). The zone follows the house when it moves.",
+            "fr": "Centre la zone sur une maison de Gladys (son emplacement se règle dans Paramètres → Maisons). La zone suit la maison si elle bouge.",
+            "de": "Zentriert die Zone auf ein Haus von Gladys (sein Standort wird unter Einstellungen → Häuser festgelegt). Die Zone folgt dem Haus, wenn es sich bewegt.",
+            "es": "Centra la zona en una casa de Gladys (su ubicación se define en Ajustes → Casas). La zona sigue a la casa si se mueve."
+          },
+          "required": false
+        },
+        {
+          "key": "point",
+          "type": "string",
+          "label": {
+            "en": "Point (latitude, longitude)",
+            "fr": "Point (latitude, longitude)",
+            "de": "Punkt (Breite, Länge)",
+            "es": "Punto (latitud, longitud)"
+          },
+          "description": {
+            "en": "The centre of the zone, as map applications copy it (right click on Google Maps or OpenStreetMap). Wins over the house.",
+            "fr": "Le centre de la zone, comme le copient les applications de cartes (clic droit sur Google Maps ou OpenStreetMap). Prioritaire sur la maison.",
+            "de": "Die Mitte der Zone, so wie Kartenanwendungen sie kopieren (Rechtsklick in Google Maps oder OpenStreetMap). Hat Vorrang vor dem Haus.",
+            "es": "El centro de la zona, tal como lo copian las aplicaciones de mapas (clic derecho en Google Maps u OpenStreetMap). Tiene prioridad sobre la casa."
+          },
+          "placeholder": {
+            "en": "45.7640, 4.8357",
+            "fr": "45.7640, 4.8357",
+            "de": "45.7640, 4.8357",
+            "es": "45.7640, 4.8357"
+          },
+          "required": false
+        },
+        {
+          "key": "size",
+          "type": "select",
+          "label": {
+            "en": "Size",
+            "fr": "Taille",
+            "de": "Größe",
+            "es": "Tamaño"
+          },
+          "options": [
+            {
+              "value": "keep",
+              "label": {
+                "en": "Unchanged",
+                "fr": "Inchangée",
+                "de": "Unverändert",
+                "es": "Sin cambios"
+              }
+            },
+            {
+              "value": "250",
+              "label": {
+                "en": "250 m × 250 m (a garden)",
+                "fr": "250 m × 250 m (un jardin)",
+                "de": "250 m × 250 m (ein Garten)",
+                "es": "250 m × 250 m (un jardín)"
+              }
+            },
+            {
+              "value": "500",
+              "label": {
+                "en": "500 m × 500 m",
+                "fr": "500 m × 500 m",
+                "de": "500 m × 500 m",
+                "es": "500 m × 500 m"
+              }
+            },
+            {
+              "value": "1000",
+              "label": {
+                "en": "1 km × 1 km",
+                "fr": "1 km × 1 km",
+                "de": "1 km × 1 km",
+                "es": "1 km × 1 km"
+              }
+            },
+            {
+              "value": "2000",
+              "label": {
+                "en": "2 km × 2 km",
+                "fr": "2 km × 2 km",
+                "de": "2 km × 2 km",
+                "es": "2 km × 2 km"
+              }
+            },
+            {
+              "value": "5000",
+              "label": {
+                "en": "5 km × 5 km",
+                "fr": "5 km × 5 km",
+                "de": "5 km × 5 km",
+                "es": "5 km × 5 km"
+              }
+            }
+          ],
+          "default": "keep",
+          "required": false
+        }
+      ]
+    },
+    {
+      "key": "remove_zone",
+      "timeout_seconds": 15,
+      "label": {
+        "en": "Remove a zone",
+        "fr": "Retirer une zone",
+        "de": "Zone entfernen",
+        "es": "Quitar una zona"
+      },
+      "description": {
+        "en": "Stops watching a zone. Its device stays in Gladys until you delete it.",
+        "fr": "Arrête d’observer une zone. Son appareil reste dans Gladys jusqu’à ce que vous le supprimiez.",
+        "de": "Beendet die Beobachtung einer Zone. Ihr Gerät bleibt in Gladys, bis du es löschst.",
+        "es": "Deja de observar una zona. Su dispositivo sigue en Gladys hasta que lo borres."
+      },
+      "fields": [
+        {
+          "key": "zone",
+          "type": "string",
+          "label": {
+            "en": "Zone",
+            "fr": "Zone",
+            "de": "Zone",
+            "es": "Zona"
+          },
+          "description": {
+            "en": "Its number in “List the zones”, or its name.",
+            "fr": "Son numéro dans « Lister les zones », ou son nom.",
+            "de": "Ihre Nummer in „Zonen auflisten“ oder ihr Name.",
+            "es": "Su número en «Listar las zonas», o su nombre."
+          },
+          "placeholder": {
+            "en": "1",
+            "fr": "1",
+            "de": "1",
+            "es": "1"
+          },
+          "required": true
+        }
+      ]
+    },
+    {
+      "key": "list_zones",
+      "timeout_seconds": 10,
+      "label": {
+        "en": "List the zones",
+        "fr": "Lister les zones",
+        "de": "Zonen auflisten",
+        "es": "Listar las zonas"
+      },
+      "description": {
+        "en": "Shows every zone, numbered, with its last clear image and the requests of the month.",
+        "fr": "Montre toutes les zones, numérotées, avec leur dernière image claire et les requêtes du mois.",
+        "de": "Zeigt alle Zonen nummeriert, mit ihrem letzten klaren Bild und den Anfragen des Monats.",
+        "es": "Muestra todas las zonas, numeradas, con su última imagen despejada y las peticiones del mes."
+      }
+    },
+    {
+      "key": "test_connection",
+      "timeout_seconds": 30,
+      "label": {
+        "en": "Test the connection",
+        "fr": "Tester la connexion",
+        "de": "Verbindung testen",
+        "es": "Probar la conexión"
+      },
+      "description": {
+        "en": "Asks Copernicus for a token with your OAuth client, then reads every zone again.",
+        "fr": "Demande un jeton à Copernicus avec votre client OAuth, puis relit toutes les zones.",
+        "de": "Fragt Copernicus mit deinem OAuth-Client nach einem Token und liest dann alle Zonen neu.",
+        "es": "Pide un token a Copernicus con tu cliente OAuth y luego vuelve a leer todas las zonas."
+      }
+    }
+  ],
+  "scene_triggers": [
+    {
+      "key": "new_image",
+      "label": {
+        "en": "New clear satellite image",
+        "fr": "Nouvelle image satellite claire",
+        "de": "Neues klares Satellitenbild",
+        "es": "Nueva imagen de satélite despejada"
+      },
+      "description": {
+        "en": "Sentinel-2 passed over the zone with few clouds. The image is already on the camera of the zone.",
+        "fr": "Sentinel-2 est passé au-dessus de la zone avec peu de nuages. L’image est déjà sur la caméra de la zone.",
+        "de": "Sentinel-2 hat die Zone mit wenig Wolken überflogen. Das Bild ist bereits auf der Kamera der Zone.",
+        "es": "Sentinel-2 pasó sobre la zona con pocas nubes. La imagen ya está en la cámara de la zona."
+      },
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Zone",
+            "fr": "Zone",
+            "de": "Zone",
+            "es": "Zona"
+          },
+          "required": false
+        }
+      ],
+      "variables": [
+        {
+          "key": "zone",
+          "type": "string",
+          "label": {
+            "en": "Zone name",
+            "fr": "Nom de la zone",
+            "de": "Name der Zone",
+            "es": "Nombre de la zona"
+          }
+        },
+        {
+          "key": "date",
+          "type": "string",
+          "label": {
+            "en": "Day of the image",
+            "fr": "Jour de l’image",
+            "de": "Tag des Bildes",
+            "es": "Día de la imagen"
+          },
+          "description": {
+            "en": "YYYY-MM-DD (UTC)",
+            "fr": "AAAA-MM-JJ (UTC)",
+            "de": "JJJJ-MM-TT (UTC)",
+            "es": "AAAA-MM-DD (UTC)"
+          }
+        },
+        {
+          "key": "ndvi",
+          "type": "number",
+          "label": {
+            "en": "NDVI (-1 to 1)",
+            "fr": "NDVI (-1 à 1)",
+            "de": "NDVI (-1 bis 1)",
+            "es": "NDVI (-1 a 1)"
+          }
+        },
+        {
+          "key": "ndmi",
+          "type": "number",
+          "label": {
+            "en": "NDMI (-1 to 1)",
+            "fr": "NDMI (-1 à 1)",
+            "de": "NDMI (-1 bis 1)",
+            "es": "NDMI (-1 a 1)"
+          }
+        },
+        {
+          "key": "snow_cover",
+          "type": "number",
+          "label": {
+            "en": "Snow cover (%)",
+            "fr": "Couverture neigeuse (%)",
+            "de": "Schneebedeckung (%)",
+            "es": "Cobertura de nieve (%)"
+          }
+        },
+        {
+          "key": "cloud_cover",
+          "type": "number",
+          "label": {
+            "en": "Cloud cover (%)",
+            "fr": "Couverture nuageuse (%)",
+            "de": "Bewölkung (%)",
+            "es": "Nubosidad (%)"
+          }
+        }
+      ]
+    },
+    {
+      "key": "vegetation_change",
+      "label": {
+        "en": "Vegetation changed",
+        "fr": "Végétation changée",
+        "de": "Vegetation verändert",
+        "es": "Vegetación cambiada"
+      },
+      "description": {
+        "en": "The NDVI moved by at least the threshold of the configuration since the previous clear image.",
+        "fr": "Le NDVI a bougé d’au moins le seuil de la configuration depuis l’image claire précédente.",
+        "de": "Der NDVI hat sich seit dem vorherigen klaren Bild mindestens um die Schwelle der Konfiguration verändert.",
+        "es": "El NDVI se ha movido al menos el umbral de la configuración desde la imagen despejada anterior."
+      },
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Zone",
+            "fr": "Zone",
+            "de": "Zone",
+            "es": "Zona"
+          },
+          "required": false
+        },
+        {
+          "key": "direction",
+          "type": "select",
+          "label": {
+            "en": "Direction",
+            "fr": "Sens",
+            "de": "Richtung",
+            "es": "Sentido"
+          },
+          "options": [
+            {
+              "value": "decline",
+              "label": {
+                "en": "Decline (drying, mowing, harvest)",
+                "fr": "Baisse (sécheresse, tonte, récolte)",
+                "de": "Rückgang (Trockenheit, Mähen, Ernte)",
+                "es": "Bajada (sequía, siega, cosecha)"
+              }
+            },
+            {
+              "value": "growth",
+              "label": {
+                "en": "Growth",
+                "fr": "Hausse",
+                "de": "Zunahme",
+                "es": "Subida"
+              }
+            }
+          ],
+          "required": false
+        }
+      ],
+      "variables": [
+        {
+          "key": "zone",
+          "type": "string",
+          "label": {
+            "en": "Zone name",
+            "fr": "Nom de la zone",
+            "de": "Name der Zone",
+            "es": "Nombre de la zona"
+          }
+        },
+        {
+          "key": "date",
+          "type": "string",
+          "label": {
+            "en": "Day of the image",
+            "fr": "Jour de l’image",
+            "de": "Tag des Bildes",
+            "es": "Día de la imagen"
+          },
+          "description": {
+            "en": "YYYY-MM-DD (UTC)",
+            "fr": "AAAA-MM-JJ (UTC)",
+            "de": "JJJJ-MM-TT (UTC)",
+            "es": "AAAA-MM-DD (UTC)"
+          }
+        },
+        {
+          "key": "ndvi",
+          "type": "number",
+          "label": {
+            "en": "NDVI (-1 to 1)",
+            "fr": "NDVI (-1 à 1)",
+            "de": "NDVI (-1 bis 1)",
+            "es": "NDVI (-1 a 1)"
+          }
+        },
+        {
+          "key": "previous_ndvi",
+          "type": "number",
+          "label": {
+            "en": "Previous NDVI",
+            "fr": "NDVI précédent",
+            "de": "Vorheriger NDVI",
+            "es": "NDVI anterior"
+          }
+        },
+        {
+          "key": "change",
+          "type": "number",
+          "label": {
+            "en": "Change",
+            "fr": "Variation",
+            "de": "Änderung",
+            "es": "Cambio"
+          }
+        },
+        {
+          "key": "days_between",
+          "type": "number",
+          "label": {
+            "en": "Days between the images",
+            "fr": "Jours entre les images",
+            "de": "Tage zwischen den Bildern",
+            "es": "Días entre las imágenes"
+          }
+        }
+      ]
+    },
+    {
+      "key": "moisture_level_changed",
+      "label": {
+        "en": "Plant moisture changed",
+        "fr": "Humidité des plantes changée",
+        "de": "Pflanzenfeuchte verändert",
+        "es": "Humedad de las plantas cambiada"
+      },
+      "description": {
+        "en": "The NDMI moved into another level: very dry (below 0), dry (0 to 0.2), normal (0.2 to 0.4), moist (0.4 and above).",
+        "fr": "Le NDMI est passé dans un autre niveau : très sec (sous 0), sec (0 à 0,2), normal (0,2 à 0,4), humide (0,4 et plus).",
+        "de": "Der NDMI ist in eine andere Stufe gewechselt: sehr trocken (unter 0), trocken (0 bis 0,2), normal (0,2 bis 0,4), feucht (ab 0,4).",
+        "es": "El NDMI ha pasado a otro nivel: muy seco (bajo 0), seco (0 a 0,2), normal (0,2 a 0,4), húmedo (0,4 o más)."
+      },
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Zone",
+            "fr": "Zone",
+            "de": "Zone",
+            "es": "Zona"
+          },
+          "required": false
+        },
+        {
+          "key": "level",
+          "type": "select",
+          "label": {
+            "en": "New level",
+            "fr": "Nouveau niveau",
+            "de": "Neue Stufe",
+            "es": "Nuevo nivel"
+          },
+          "options": [
+            {
+              "value": "very_dry",
+              "label": {
+                "en": "Very dry",
+                "fr": "Très sec",
+                "de": "Sehr trocken",
+                "es": "Muy seco"
+              }
+            },
+            {
+              "value": "dry",
+              "label": {
+                "en": "Dry",
+                "fr": "Sec",
+                "de": "Trocken",
+                "es": "Seco"
+              }
+            },
+            {
+              "value": "normal",
+              "label": {
+                "en": "Normal",
+                "fr": "Normal",
+                "de": "Normal",
+                "es": "Normal"
+              }
+            },
+            {
+              "value": "wet",
+              "label": {
+                "en": "Moist",
+                "fr": "Humide",
+                "de": "Feucht",
+                "es": "Húmedo"
+              }
+            }
+          ],
+          "required": false
+        }
+      ],
+      "variables": [
+        {
+          "key": "zone",
+          "type": "string",
+          "label": {
+            "en": "Zone name",
+            "fr": "Nom de la zone",
+            "de": "Name der Zone",
+            "es": "Nombre de la zona"
+          }
+        },
+        {
+          "key": "date",
+          "type": "string",
+          "label": {
+            "en": "Day of the image",
+            "fr": "Jour de l’image",
+            "de": "Tag des Bildes",
+            "es": "Día de la imagen"
+          },
+          "description": {
+            "en": "YYYY-MM-DD (UTC)",
+            "fr": "AAAA-MM-JJ (UTC)",
+            "de": "JJJJ-MM-TT (UTC)",
+            "es": "AAAA-MM-DD (UTC)"
+          }
+        },
+        {
+          "key": "level",
+          "type": "string",
+          "label": {
+            "en": "New level",
+            "fr": "Nouveau niveau",
+            "de": "Neue Stufe",
+            "es": "Nuevo nivel"
+          },
+          "description": {
+            "en": "very_dry, dry, normal or wet",
+            "fr": "very_dry, dry, normal ou wet",
+            "de": "very_dry, dry, normal oder wet",
+            "es": "very_dry, dry, normal o wet"
+          }
+        },
+        {
+          "key": "previous_level",
+          "type": "string",
+          "label": {
+            "en": "Previous level",
+            "fr": "Niveau précédent",
+            "de": "Vorherige Stufe",
+            "es": "Nivel anterior"
+          }
+        },
+        {
+          "key": "ndmi",
+          "type": "number",
+          "label": {
+            "en": "NDMI (-1 to 1)",
+            "fr": "NDMI (-1 à 1)",
+            "de": "NDMI (-1 bis 1)",
+            "es": "NDMI (-1 a 1)"
+          }
+        }
+      ]
+    },
+    {
+      "key": "snow_changed",
+      "label": {
+        "en": "Snow appeared or melted",
+        "fr": "Neige apparue ou fondue",
+        "de": "Schnee gefallen oder geschmolzen",
+        "es": "Nieve aparecida o derretida"
+      },
+      "description": {
+        "en": "Snow covers now at least 30 % of what the satellite saw of the zone, or no longer does.",
+        "fr": "La neige couvre maintenant au moins 30 % de ce que le satellite a vu de la zone, ou ne le fait plus.",
+        "de": "Schnee bedeckt jetzt mindestens 30 % dessen, was der Satellit von der Zone sah, oder nicht mehr.",
+        "es": "La nieve cubre ahora al menos el 30 % de lo que el satélite vio de la zona, o ya no."
+      },
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Zone",
+            "fr": "Zone",
+            "de": "Zone",
+            "es": "Zona"
+          },
+          "required": false
+        },
+        {
+          "key": "state",
+          "type": "select",
+          "label": {
+            "en": "Change",
+            "fr": "Changement",
+            "de": "Änderung",
+            "es": "Cambio"
+          },
+          "options": [
+            {
+              "value": "appeared",
+              "label": {
+                "en": "Snow appeared",
+                "fr": "Neige apparue",
+                "de": "Schnee gefallen",
+                "es": "Nieve aparecida"
+              }
+            },
+            {
+              "value": "melted",
+              "label": {
+                "en": "Snow melted",
+                "fr": "Neige fondue",
+                "de": "Schnee geschmolzen",
+                "es": "Nieve derretida"
+              }
+            }
+          ],
+          "required": false
+        }
+      ],
+      "variables": [
+        {
+          "key": "zone",
+          "type": "string",
+          "label": {
+            "en": "Zone name",
+            "fr": "Nom de la zone",
+            "de": "Name der Zone",
+            "es": "Nombre de la zona"
+          }
+        },
+        {
+          "key": "date",
+          "type": "string",
+          "label": {
+            "en": "Day of the image",
+            "fr": "Jour de l’image",
+            "de": "Tag des Bildes",
+            "es": "Día de la imagen"
+          },
+          "description": {
+            "en": "YYYY-MM-DD (UTC)",
+            "fr": "AAAA-MM-JJ (UTC)",
+            "de": "JJJJ-MM-TT (UTC)",
+            "es": "AAAA-MM-DD (UTC)"
+          }
+        },
+        {
+          "key": "snow_cover",
+          "type": "number",
+          "label": {
+            "en": "Snow cover (%)",
+            "fr": "Couverture neigeuse (%)",
+            "de": "Schneebedeckung (%)",
+            "es": "Cobertura de nieve (%)"
+          }
+        }
+      ]
+    }
+  ],
+  "scene_actions": [
+    {
+      "key": "read_zone",
+      "label": {
+        "en": "Read a satellite zone",
+        "fr": "Lire une zone satellite",
+        "de": "Satellitenzone lesen",
+        "es": "Leer una zona de satélite"
+      },
+      "description": {
+        "en": "Gives the last clear values of a zone to the next actions of the scene.",
+        "fr": "Donne les dernières valeurs claires d’une zone aux actions suivantes de la scène.",
+        "de": "Gibt die letzten klaren Werte einer Zone an die nächsten Aktionen der Szene weiter.",
+        "es": "Da los últimos valores despejados de una zona a las siguientes acciones de la escena."
+      },
+      "timeout_seconds": 90,
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Zone",
+            "fr": "Zone",
+            "de": "Zone",
+            "es": "Zona"
+          },
+          "required": true
+        },
+        {
+          "key": "refresh",
+          "type": "boolean",
+          "label": {
+            "en": "Ask Copernicus first",
+            "fr": "Interroger Copernicus d’abord",
+            "de": "Zuerst Copernicus abfragen",
+            "es": "Consultar Copernicus primero"
+          },
+          "description": {
+            "en": "Reads the latest passes before answering (one request). Off: the values read in the last 6 hours.",
+            "fr": "Lit les derniers passages avant de répondre (une requête). Désactivé : les valeurs lues dans les 6 dernières heures.",
+            "de": "Liest vor der Antwort die letzten Überflüge (eine Anfrage). Aus: die in den letzten 6 Stunden gelesenen Werte.",
+            "es": "Lee los últimos pasos antes de responder (una petición). Desactivado: los valores leídos en las últimas 6 horas."
+          },
+          "default": false,
+          "required": false
+        }
+      ],
+      "outputs": [
+        {
+          "key": "date",
+          "type": "string",
+          "label": {
+            "en": "Day of the last clear image",
+            "fr": "Jour de la dernière image claire",
+            "de": "Tag des letzten klaren Bildes",
+            "es": "Día de la última imagen despejada"
+          },
+          "description": {
+            "en": "YYYY-MM-DD (UTC)",
+            "fr": "AAAA-MM-JJ (UTC)",
+            "de": "JJJJ-MM-TT (UTC)",
+            "es": "AAAA-MM-DD (UTC)"
+          }
+        },
+        {
+          "key": "ndvi",
+          "type": "number",
+          "label": {
+            "en": "NDVI (-1 to 1)",
+            "fr": "NDVI (-1 à 1)",
+            "de": "NDVI (-1 bis 1)",
+            "es": "NDVI (-1 a 1)"
+          }
+        },
+        {
+          "key": "ndmi",
+          "type": "number",
+          "label": {
+            "en": "NDMI (-1 to 1)",
+            "fr": "NDMI (-1 à 1)",
+            "de": "NDMI (-1 bis 1)",
+            "es": "NDMI (-1 a 1)"
+          }
+        },
+        {
+          "key": "snow_cover",
+          "type": "number",
+          "label": {
+            "en": "Snow cover (%)",
+            "fr": "Couverture neigeuse (%)",
+            "de": "Schneebedeckung (%)",
+            "es": "Cobertura de nieve (%)"
+          }
+        },
+        {
+          "key": "cloud_cover",
+          "type": "number",
+          "label": {
+            "en": "Clouds at the last pass (%)",
+            "fr": "Nuages au dernier passage (%)",
+            "de": "Wolken beim letzten Überflug (%)",
+            "es": "Nubes en el último paso (%)"
+          }
+        },
+        {
+          "key": "days_since_clear",
+          "type": "number",
+          "label": {
+            "en": "Days since a clear image",
+            "fr": "Jours depuis une image claire",
+            "de": "Tage seit einem klaren Bild",
+            "es": "Días desde una imagen despejada"
+          }
+        },
+        {
+          "key": "moisture_level",
+          "type": "string",
+          "label": {
+            "en": "Moisture level",
+            "fr": "Niveau d’humidité",
+            "de": "Feuchtestufe",
+            "es": "Nivel de humedad"
+          },
+          "description": {
+            "en": "very_dry, dry, normal or wet",
+            "fr": "very_dry, dry, normal ou wet",
+            "de": "very_dry, dry, normal oder wet",
+            "es": "very_dry, dry, normal o wet"
+          }
+        },
+        {
+          "key": "vegetation",
+          "type": "string",
+          "label": {
+            "en": "Vegetation class",
+            "fr": "Classe de végétation",
+            "de": "Vegetationsklasse",
+            "es": "Clase de vegetación"
+          },
+          "description": {
+            "en": "bare, sparse, moderate or dense",
+            "fr": "bare, sparse, moderate ou dense",
+            "de": "bare, sparse, moderate oder dense",
+            "es": "bare, sparse, moderate o dense"
+          }
+        }
+      ]
+    }
+  ],
+  "widgets": [
+    {
+      "key": "view",
+      "label": {
+        "en": "Satellite view",
+        "fr": "Vue satellite",
+        "de": "Satellitenansicht",
+        "es": "Vista de satélite"
+      },
+      "description": {
+        "en": "The last clear image of a zone, with its vegetation and moisture.",
+        "fr": "La dernière image claire d’une zone, avec sa végétation et son humidité.",
+        "de": "Das letzte klare Bild einer Zone, mit Vegetation und Feuchte.",
+        "es": "La última imagen despejada de una zona, con su vegetación y humedad."
+      },
+      "icon": "globe",
+      "settings": [
+        {
+          "key": "zone",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Zone",
+            "fr": "Zone",
+            "de": "Zone",
+            "es": "Zona"
+          },
+          "description": {
+            "en": "A zone device of the integration. Empty: the first zone.",
+            "fr": "Un appareil zone de l’intégration. Vide : la première zone.",
+            "de": "Ein Zonen-Gerät der Integration. Leer: die erste Zone.",
+            "es": "Un dispositivo de zona de la integración. Vacío: la primera zona."
+          },
+          "required": false
+        },
+        {
+          "key": "style",
+          "type": "select",
+          "label": {
+            "en": "Colours",
+            "fr": "Couleurs",
+            "de": "Farben",
+            "es": "Colores"
+          },
+          "description": {
+            "en": "Empty: the colours of the camera image.",
+            "fr": "Vide : les couleurs de l’image caméra.",
+            "de": "Leer: die Farben des Kamerabilds.",
+            "es": "Vacío: los colores de la imagen de cámara."
+          },
+          "options": [
+            {
+              "value": "true_color",
+              "label": {
+                "en": "Natural colours",
+                "fr": "Couleurs naturelles",
+                "de": "Natürliche Farben",
+                "es": "Colores naturales"
+              }
+            },
+            {
+              "value": "false_color",
+              "label": {
+                "en": "False colours (vegetation in red)",
+                "fr": "Fausses couleurs (végétation en rouge)",
+                "de": "Falschfarben (Vegetation in Rot)",
+                "es": "Falso color (vegetación en rojo)"
+              }
+            },
+            {
+              "value": "ndvi",
+              "label": {
+                "en": "NDVI map (brown to green)",
+                "fr": "Carte NDVI (du brun au vert)",
+                "de": "NDVI-Karte (braun bis grün)",
+                "es": "Mapa NDVI (de marrón a verde)"
+              }
+            }
+          ],
+          "required": false
+        }
+      ]
+    },
+    {
+      "key": "season",
+      "label": {
+        "en": "Vegetation season",
+        "fr": "Saison de la végétation",
+        "de": "Vegetationssaison",
+        "es": "Temporada de vegetación"
+      },
+      "description": {
+        "en": "The NDVI and NDMI of a zone over the past months.",
+        "fr": "Le NDVI et le NDMI d’une zone sur les derniers mois.",
+        "de": "NDVI und NDMI einer Zone über die letzten Monate.",
+        "es": "El NDVI y el NDMI de una zona en los últimos meses."
+      },
+      "icon": "trending-up",
+      "settings": [
+        {
+          "key": "zone",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Zone",
+            "fr": "Zone",
+            "de": "Zone",
+            "es": "Zona"
+          },
+          "description": {
+            "en": "A zone device of the integration. Empty: the first zone.",
+            "fr": "Un appareil zone de l’intégration. Vide : la première zone.",
+            "de": "Ein Zonen-Gerät der Integration. Leer: die erste Zone.",
+            "es": "Un dispositivo de zona de la integración. Vacío: la primera zona."
+          },
+          "required": false
+        },
+        {
+          "key": "months",
+          "type": "select",
+          "label": {
+            "en": "Period",
+            "fr": "Période",
+            "de": "Zeitraum",
+            "es": "Periodo"
+          },
+          "options": [
+            {
+              "value": "3",
+              "label": {
+                "en": "3 months",
+                "fr": "3 mois",
+                "de": "3 Monate",
+                "es": "3 meses"
+              }
+            },
+            {
+              "value": "6",
+              "label": {
+                "en": "6 months",
+                "fr": "6 mois",
+                "de": "6 Monate",
+                "es": "6 meses"
+              }
+            },
+            {
+              "value": "12",
+              "label": {
+                "en": "12 months",
+                "fr": "12 mois",
+                "de": "12 Monate",
+                "es": "12 meses"
+              }
+            }
+          ],
+          "default": "6",
+          "required": false
+        },
+        {
+          "key": "index",
+          "type": "select",
+          "label": {
+            "en": "Curves",
+            "fr": "Courbes",
+            "de": "Kurven",
+            "es": "Curvas"
+          },
+          "options": [
+            {
+              "value": "ndvi",
+              "label": {
+                "en": "Vegetation (NDVI)",
+                "fr": "Végétation (NDVI)",
+                "de": "Vegetation (NDVI)",
+                "es": "Vegetación (NDVI)"
+              }
+            },
+            {
+              "value": "ndmi",
+              "label": {
+                "en": "Plant moisture (NDMI)",
+                "fr": "Humidité des plantes (NDMI)",
+                "de": "Pflanzenfeuchte (NDMI)",
+                "es": "Humedad de las plantas (NDMI)"
+              }
+            },
+            {
+              "value": "both",
+              "label": {
+                "en": "Both",
+                "fr": "Les deux",
+                "de": "Beide",
+                "es": "Ambas"
+              }
+            }
+          ],
+          "default": "ndvi",
+          "required": false
+        }
+      ]
+    },
+    {
+      "key": "zones",
+      "label": {
+        "en": "Satellite zones",
+        "fr": "Zones satellite",
+        "de": "Satellitenzonen",
+        "es": "Zonas de satélite"
+      },
+      "description": {
+        "en": "Every zone on one card: its vegetation and its last clear image.",
+        "fr": "Toutes les zones sur une carte : leur végétation et leur dernière image claire.",
+        "de": "Alle Zonen auf einer Karte: ihre Vegetation und ihr letztes klares Bild.",
+        "es": "Todas las zonas en una tarjeta: su vegetación y su última imagen despejada."
+      },
+      "icon": "map",
+      "settings": []
+    }
+  ]
+}
