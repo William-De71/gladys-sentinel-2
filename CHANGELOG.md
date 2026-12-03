@@ -5,7 +5,7 @@ follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions
 follow [Semantic Versioning](https://semver.org/). This file is generated at
 each release from the Conventional Commits: do not edit it by hand.
 
-## [0.1.0] - unreleased
+## [0.1.0] - 2026-12-03
 
 ### Added
 
@@ -17,3 +17,5 @@ each release from the Conventional Commits: do not edit it by hand.
 - Dashboard widgets: the satellite view of a zone with its indices, the season of a zone (NDVI and NDMI over 3 to 12 months) and all the zones on one card.
 - Cloud transport: the Sentinel Hub APIs of the Copernicus Data Space Ecosystem with your free account and OAuth client; images kept in /data, a few hundred requests a month per zone at most.
 - English, French, German and Spanish everywhere: settings, devices, widgets, scenes and documentation.
+
+[0.1.0]: https://github.com/William-De71/gladys-sentinel-2/releases/tag/v0.1.0
